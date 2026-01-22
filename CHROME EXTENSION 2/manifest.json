@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Sigma Beautifier",
+  "version": "1.0.0",
+  "description": "Beautiful cookie viewer with side panel interface",
+  "permissions": [
+    "cookies",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "Open Sigma Beautifier"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}

@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sigma Beautifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #15151f;
+      --bg-tertiary: #1f1f2e;
+      --accent-gold: #d4af37;
+      --accent-blue: #4a9eff;
+      --text-primary: #e8e8f0;
+      --text-secondary: #a0a0b8;
+      --text-muted: #6a6a7f;
+      --border: #2a2a3f;
+      --shadow: rgba(212, 175, 55, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Decorative background pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 49px,
+          rgba(212, 175, 55, 0.03) 49px,
+          rgba(212, 175, 55, 0.03) 50px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 49px,
+          rgba(212, 175, 55, 0.03) 49px,
+          rgba(212, 175, 55, 0.03) 50px
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+      border-bottom: 2px solid var(--accent-gold);
+      padding: 32px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f4d55f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .subtitle {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
+
+    /* Main Menu Styles */
+    .main-menu {
+      background: var(--bg-secondary);
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+
+    .menu-section {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-header {
+      padding: 20px 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+      background: var(--bg-secondary);
+    }
+
+    .menu-header:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .menu-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-gold);
+    }
+
+    .menu-arrow {
+      color: var(--text-muted);
+      transition: transform 0.3s ease;
+    }
+
+    .menu-header.active .menu-arrow {
+      transform: rotate(180deg);
+    }
+
+    .menu-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background: var(--bg-primary);
+    }
+
+    .menu-content.open {
+      max-height: 500px;
+    }
+
+    .menu-subheader {
+      padding: 12px 24px 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .menu-item {
+      padding: 14px 24px 14px 40px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding-left: 44px;
+    }
+
+    .menu-icon {
+      font-size: 16px;
+    }
+
+    /* Search View Styles */
+    .search-view {
+      animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .back-button {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      margin: 16px 24px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-button:hover {
+      background: var(--bg-secondary);
+      border-color: var(--accent-gold);
+    }
+
+    .search-form {
+      padding: 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-form h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--accent-gold);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 24px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .radio-label input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent-gold);
+    }
+
+    .search-button {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #c49b2f 100%);
+      color: var(--bg-primary);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 12px var(--shadow);
+      margin-top: 8px;
+    }
+
+    .search-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--shadow);
+    }
+
+    .search-button:active {
+      transform: translateY(0);
+    }
+
+    .search-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .search-status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      text-align: center;
+      display: none;
+    }
+
+    .search-status.loading {
+      display: block;
+      background: rgba(74, 158, 255, 0.1);
+      color: var(--accent-blue);
+      border: 1px solid rgba(74, 158, 255, 0.3);
+    }
+
+    .search-status.success {
+      display: block;
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .search-status.error {
+      display: block;
+      background: rgba(248, 113, 113, 0.1);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    /* Results Container */
+    .results-container {
+      padding: 24px;
+    }
+
+    .result-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 16px;
+      animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent-gold);
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .status-badge.success {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+    }
+
+    .status-badge.failed {
+      background: rgba(248, 113, 113, 0.1);
+      color: #f87171;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .result-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .result-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .field-value {
+      font-size: 13px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .field-value.highlight {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .message-body {
+      background: var(--bg-primary);
+      padding: 16px;
+      border-radius: 4px;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .message-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .message-text {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    /* Debug Toggle */
+    .debug-toggle-container {
+      padding: 12px 24px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .debug-toggle-btn {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .debug-toggle-btn:hover {
+      background: var(--bg-primary);
+      color: var(--accent-gold);
+      border-color: var(--accent-gold);
+    }
+
+    /* Customer List Styles */
+    .customers-list {
+      padding: 24px;
+    }
+
+    .customer-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+      animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .customer-item:hover {
+      border-left-width: 5px;
+      transform: translateX(4px);
+    }
+
+    .customer-info {
+      flex: 1;
+    }
+
+    .customer-name-display {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .customer-key-display {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .customer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-btn, .delete-btn {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .edit-btn {
+      background: var(--accent-blue);
+      color: var(--bg-primary);
+    }
+
+    .edit-btn:hover {
+      background: #3a8eef;
+      transform: translateY(-2px);
+    }
+
+    .delete-btn {
+      background: rgba(248, 113, 113, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    .delete-btn:hover {
+      background: rgba(248, 113, 113, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .empty-customers {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-secondary);
+    }
+
+    .empty-customers-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    /* WhatsApp Results Styles */
+    .whatsapp-number-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-left: 3px solid #25D366;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+      animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .whatsapp-number-card:hover {
+      border-left-width: 5px;
+      transform: translateX(4px);
+      box-shadow: -4px 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .number-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phone-number {
+      font-size: 20px;
+      font-weight: 600;
+      color: #25D366;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .state-badge {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .state-badge.ready {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+    }
+
+    .state-badge.pending {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+    }
+
+    .stats {
+      display: flex;
+      gap: 24px;
+      padding: 20px 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+
+    .stat-item {
+      flex: 1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      padding: 16px 24px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #c49b2f 100%);
+      color: var(--bg-primary);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--shadow);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #loading {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    .cookies-container {
+      padding: 24px;
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+    }
+
+    .cookie-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .cookie-card:hover {
+      border-left-width: 5px;
+      transform: translateX(4px);
+      box-shadow: -4px 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .cookie-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .cookie-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .cookie-domain {
+      font-size: 11px;
+      color: var(--accent-blue);
+      background: rgba(74, 158, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .cookie-details {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .detail-label {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .detail-value {
+      color: var(--text-secondary);
+      word-break: break-all;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .detail-value.secure {
+      color: #4ade80;
+    }
+
+    .detail-value.insecure {
+      color: #f87171;
+    }
+
+    .cookie-value {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .value-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .value-content {
+      background: var(--bg-primary);
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      max-height: 120px;
+      overflow-y: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      line-height: 1.6;
+    }
+
+    .value-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .value-content::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    .value-content::-webkit-scrollbar-thumb {
+      background: var(--accent-gold);
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .empty-subtext {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Stagger animations for cookie cards */
+    .cookie-card:nth-child(1) { animation-delay: 0s; }
+    .cookie-card:nth-child(2) { animation-delay: 0.05s; }
+    .cookie-card:nth-child(3) { animation-delay: 0.1s; }
+    .cookie-card:nth-child(4) { animation-delay: 0.15s; }
+    .cookie-card:nth-child(5) { animation-delay: 0.2s; }
+    .cookie-card:nth-child(n+6) { animation-delay: 0.25s; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sigma Beautifier</h1>
+      <div class="subtitle">Vonage Extension</div>
+    </header>
+
+    <div class="main-menu" id="mainMenu">
+      <div class="menu-section">
+        <div class="menu-header" data-section="customerManagement">
+          <span class="menu-title">Customer Management</span>
+          <span class="menu-arrow">▼</span>
+        </div>
+        <div class="menu-content" id="customerManagement">
+          <div class="menu-item" data-action="manageCustomers">
+            <span class="menu-icon">👥</span>
+            <span>Manage Customers</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-header" data-section="sigmaPrime">
+          <span class="menu-title">Messages</span>
+          <span class="menu-arrow">▼</span>
+        </div>
+        <div class="menu-content" id="sigmaPrime">
+          <div class="menu-subheader">SMS</div>
+          <div class="menu-item" data-action="searchMessageId">
+            <span class="menu-icon">🔍</span>
+            <span>Search Message IDs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-header" data-section="whatsapp">
+          <span class="menu-title">WhatsApp</span>
+          <span class="menu-arrow">▼</span>
+        </div>
+        <div class="menu-content" id="whatsapp">
+          <div class="menu-item" data-action="searchNumbers">
+            <span class="menu-icon">📱</span>
+            <span>Search Numbers</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-header" data-section="rcs">
+          <span class="menu-title">RCS</span>
+          <span class="menu-arrow">▼</span>
+        </div>
+        <div class="menu-content" id="rcs">
+          <div class="menu-item" data-action="addTestPhone">
+            <span class="menu-icon">📲</span>
+            <span>Add Test Phone Number</span>
+          </div>
+          <div class="menu-item" data-action="getOptOutConfig">
+            <span class="menu-icon">🔕</span>
+            <span>Get Opt-Out Configuration</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-header" data-section="fraudDefender">
+          <span class="menu-title">Fraud Defender</span>
+          <span class="menu-arrow">▼</span>
+        </div>
+        <div class="menu-content" id="fraudDefender">
+          <div class="menu-item" data-action="listBurstEntries">
+            <span class="menu-icon">🛡️</span>
+            <span>List Absolute Burst entries</span>
+          </div>
+          <div class="menu-item" data-action="addBurstCountry">
+            <span class="menu-icon">➕</span>
+            <span>Add Absolute Burst Country</span>
+          </div>
+          <div class="menu-item" data-action="getAitConfig">
+            <span class="menu-icon">⚙️</span>
+            <span>Get AIT Configuration</span>
+          </div>
+          <div class="menu-item" data-action="getAlertActions">
+            <span class="menu-icon">🚨</span>
+            <span>Fraud Alerts: Get Alert Actions</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Management View -->
+    <div class="customer-view" id="customerView" style="display: none;">
+      <button class="back-button" id="backButtonCustomer">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Manage Customers</h2>
+        
+        <div class="form-group">
+          <label for="customerApiKey">Customer API Key</label>
+          <input type="text" id="customerApiKey" class="form-input" placeholder="Enter API key...">
+        </div>
+        
+        <div class="form-group">
+          <label for="customerName">Customer Name</label>
+          <input type="text" id="customerName" class="form-input" placeholder="Enter customer name...">
+        </div>
+        
+        <button class="search-button" id="saveCustomerBtn">Save Customer</button>
+        
+        <div id="customerStatus" class="search-status"></div>
+      </div>
+      
+      <div id="customersList" class="customers-list"></div>
+    </div>
+
+    <!-- SMS Search View -->
+    <div class="search-view" id="searchView" style="display: none;">
+      <button class="back-button" id="backButton">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Search Message ID</h2>
+        
+        <div class="form-group">
+          <label for="messageId">Message ID</label>
+          <input type="text" id="messageId" class="form-input" placeholder="Enter message ID...">
+        </div>
+        
+        <div class="form-group">
+          <label>Direction</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="direction" value="inbound"> Inbound
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="direction" value="outbound" checked> Outbound
+            </label>
+          </div>
+        </div>
+        
+        <button class="search-button" id="searchButton">Search</button>
+        
+        <div id="searchStatus" class="search-status"></div>
+      </div>
+      
+      <div id="resultsContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- WhatsApp Search Numbers View -->
+    <div class="whatsapp-view" id="whatsappView" style="display: none;">
+      <button class="back-button" id="backButtonWhatsapp">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Search WhatsApp Numbers</h2>
+        
+        <div class="form-group">
+          <label for="customerSelect">Select Customer</label>
+          <select id="customerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <button class="search-button" id="searchWhatsappBtn">Search Numbers</button>
+        
+        <div id="whatsappStatus" class="search-status"></div>
+      </div>
+      
+      <div id="whatsappResultsContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- RCS Add Test Phone Number View -->
+    <div class="rcs-view" id="rcsView" style="display: none;">
+      <button class="back-button" id="backButtonRcs">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Add Test Phone Number</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Tester device parameters</p>
+        
+        <div class="form-group">
+          <label for="rcsCustomerSelect">Select Customer (API Key)</label>
+          <select id="rcsCustomerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="rcsSenderId">Agent's External ID (aka Sender ID)</label>
+          <input type="text" id="rcsSenderId" class="form-input" placeholder="Enter sender ID...">
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">(regex: [^\s]+)</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="rcsPhone">Tester Device Phone Number in E.164 format</label>
+          <input type="text" id="rcsPhone" class="form-input" placeholder="+447375637447">
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">(regex: \+[1-9][0-9]+)</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="rcsProvider">RCS Provider</label>
+          <select id="rcsProvider" class="form-input">
+            <option value="GOOGLE">GOOGLE</option>
+            <option value="VIBES">VIBES</option>
+          </select>
+        </div>
+        
+        <button class="search-button" id="submitRcsBtn">Submit</button>
+        
+        <div id="rcsStatus" class="search-status"></div>
+      </div>
+      
+      <div id="rcsResultContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- RCS Opt-Out Configuration View -->
+    <div class="optout-config-view" id="optoutConfigView" style="display: none;">
+      <button class="back-button" id="backButtonOptOut">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Get Opt-Out Configuration</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; line-height: 1.6;">
+          View the opt-out keywords and auto-reply messages configured for your RCS agent. Vonage automatically handles STOP, HELP, and custom keywords on your behalf.
+        </p>
+        
+        <div class="form-group">
+          <label for="optoutCustomerSelect">Select Customer</label>
+          <select id="optoutCustomerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="optoutSenderId">Sender ID (RCS Agent ID)</label>
+          <input type="text" id="optoutSenderId" class="form-input" placeholder="Enter sender ID...">
+        </div>
+        
+        <button class="search-button" id="getOptOutBtn">Get Configuration</button>
+        
+        <div id="optoutStatus" class="search-status"></div>
+      </div>
+      
+      <div id="optoutResultsContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- Fraud Defender View -->
+    <div class="fraud-defender-view" id="fraudDefenderView" style="display: none;">
+      <button class="back-button" id="backButtonFraud">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>List Absolute Burst Entries</h2>
+        
+        <div class="form-group">
+          <label for="fraudCustomerSelect">Select Customer</label>
+          <select id="fraudCustomerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <button class="search-button" id="listBurstBtn">List Entries</button>
+        
+        <div id="fraudStatus" class="search-status"></div>
+      </div>
+      
+      <div id="fraudResultsContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- Add Burst Country View -->
+    <div class="add-burst-view" id="addBurstView" style="display: none;">
+      <button class="back-button" id="backButtonAddBurst">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Add Absolute Burst Country</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; line-height: 1.6;">
+          Set up the maximum amount of SMS traffic you want to allow in a 10 minutes time period, you can set up different limits per country basis.
+        </p>
+        
+        <div class="form-group">
+          <label for="burstCustomerSelect">Select Customer</label>
+          <select id="burstCustomerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="burstBlockValue">Amount of SMS / 10 minutes time interval</label>
+          <input type="number" id="burstBlockValue" class="form-input" placeholder="Enter maximum SMS count..." min="1">
+        </div>
+        
+        <div class="form-group">
+          <label for="burstCountries">Destination Countries</label>
+          <select id="burstCountries" class="form-input" multiple size="10" style="height: 200px;">
+            <option value="DZ">Algeria</option>
+            <option value="AM">Armenia</option>
+            <option value="AZ">Azerbaijan</option>
+            <option value="BH">Bahrain</option>
+            <option value="BD">Bangladesh</option>
+            <option value="BB">Barbados</option>
+            <option value="BY">Belarus</option>
+            <option value="BJ">Benin</option>
+            <option value="BG">Bulgaria</option>
+            <option value="KM">Comoros</option>
+            <option value="EG">Egypt</option>
+            <option value="SV">El Salvador</option>
+            <option value="GE">Georgia</option>
+            <option value="GH">Ghana</option>
+            <option value="ID">Indonesia</option>
+            <option value="IR">Iran</option>
+            <option value="IQ">Iraq</option>
+            <option value="IL">Israel</option>
+            <option value="IT">Italy</option>
+            <option value="JO">Jordan</option>
+            <option value="KZ">Kazakhstan</option>
+            <option value="KW">Kuwait</option>
+            <option value="KG">Kyrgyzstan</option>
+            <option value="LA">Laos</option>
+            <option value="LB">Lebanon</option>
+            <option value="MV">Maldives</option>
+            <option value="MM">Myanmar</option>
+            <option value="NG">Nigeria</option>
+            <option value="OM">Oman</option>
+            <option value="PK">Pakistan</option>
+            <option value="PS">Palestine</option>
+            <option value="PH">Philippines</option>
+            <option value="QA">Qatar</option>
+            <option value="RU">Russia</option>
+            <option value="SA">Saudi Arabia</option>
+            <option value="LK">Sri Lanka</option>
+            <option value="SD">Sudan</option>
+            <option value="SY">Syria</option>
+            <option value="TJ">Tajikistan</option>
+            <option value="TT">Trinidad and Tobago</option>
+            <option value="AE">United Arab Emirates</option>
+            <option value="UZ">Uzbekistan</option>
+            <option value="YE">Yemen</option>
+          </select>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+            Hold Ctrl (Windows) or Cmd (Mac) to select multiple countries
+          </div>
+        </div>
+        
+        <button class="search-button" id="submitBurstBtn">Add Entry</button>
+        
+        <div id="burstStatus" class="search-status"></div>
+      </div>
+      
+      <div id="burstResultContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- Get AIT Configuration View -->
+    <div class="ait-config-view" id="aitConfigView" style="display: none;">
+      <button class="back-button" id="backButtonAitConfig">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Get AIT Configuration</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
+          View Adaptive Intelligent Traffic (AIT) protection configuration for SMS.
+        </p>
+        
+        <div class="form-group">
+          <label for="aitCustomerSelect">Select Customer</label>
+          <select id="aitCustomerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <button class="search-button" id="getAitConfigBtn">Get Configuration</button>
+        
+        <div id="aitStatus" class="search-status"></div>
+      </div>
+      
+      <div id="aitResultsContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <!-- Fraud Alerts: Get Alert Actions View -->
+    <div class="alert-actions-view" id="alertActionsView" style="display: none;">
+      <button class="back-button" id="backButtonAlertActions">← Back to Menu</button>
+      
+      <div class="search-form">
+        <h2>Fraud Alerts: Get Alert Actions</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
+          View configured fraud alert rules and actions for the selected account.
+        </p>
+        
+        <div class="form-group">
+          <label for="alertActionsCustomerSelect">Select Customer</label>
+          <select id="alertActionsCustomerSelect" class="form-input">
+            <option value="">-- Select a customer --</option>
+          </select>
+        </div>
+        
+        <button class="search-button" id="getAlertActionsBtn">Get Alert Actions</button>
+        
+        <div id="alertActionsStatus" class="search-status"></div>
+      </div>
+      
+      <div id="alertActionsResultsContainer" class="results-container" style="display: none;"></div>
+    </div>
+
+    <div class="debug-toggle-container">
+      <button id="debugToggle" class="debug-toggle-btn">🐛 Debug Tools</button>
+    </div>
+
+    <div class="controls" id="debugControls" style="display: none;">
+      <input type="text" id="searchInput" class="search-input" placeholder="Filter by name, domain, or value...">
+      <button id="refreshBtn">Refresh</button>
+      <button id="diagnosticBtn">Check Permissions</button>
+    </div>
+
+    <div id="loading" style="display: none;">Loading cookies from all domains...</div>
+    <div id="cookiesContainer" class="cookies-container" style="display: none;"></div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
